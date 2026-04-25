@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heartbeat Twists | 手工扭出的爱</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Libraries (React, Framer Motion, Lucide) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4a7a69',
+                        'primary-container': '#d9f2e8',
+                        secondary: '#74593f',
+                        'secondary-container': '#fce8d5',
+                        'tertiary-container': '#f8f6d3',
+                        lavender: '#d5c4f0',
+                        'lavender-deep': '#66587e',
+                        accent: '#c5e1d4',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Neo-brutalism design system utilities */
+        .neo-border { border: 2px solid black; }
+        .neo-border-thick { border: 3px solid black; }
+        .neo-shadow { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); }
+        .neo-shadow-lg { box-shadow: 8px 8px 0px 0px rgba(0,0,0,1); }
+        .neo-shadow-sm { box-shadow: 2px 2px 0px 0px rgba(0,0,0,1); }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 10px; border: 1px solid black; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #4a7a69; border-radius: 10px; border: 1px solid black; }
+
+        body { cursor: default; }
+        .kawaii-round { border-radius: 2rem; }
+    </style>
+</head>
+<body class="bg-[#fbfcfb] text-[#191c1a] font-sans antialiased overflow-x-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { motion, AnimatePresence } = FramerMotion;
+
+        // Custom Icon Component to handle Lucide initialization
+        const Icon = ({ name, size = 20, className = "" }) => {
+            useEffect(() => {
+                lucide.createIcons();
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={`inline-block ${className}`}></i>;
+        };
+
+        const PRODUCTS = [
+            {
+                id: '1',
+                name: '薰衣草之梦 (Lavender Dreams)',
+                price: 34,
+                description: '手工制作的扭扭棒薰衣草，系着柔和的紫色缎带。为您的生活带来一抹永不凋谢的宁静。',
+                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA4p_BcIZNJmtNugysgmREj_cA2pw-PbzNip5cyRpAaSQ4mhDX8fet2RqMTFSe8YN2ZuCKbsxezWqCmMTQXA3RpRCvthHqTGQfZZhs20mDSwp6JYHda1VlK_s5I6nmqXAnSofWKJJpdxalc37BVmUzEo6Znw1CNh3RnYdfG8xyvTs8bfvpkOvdakvPLMrxmmYHXD3ovsdliIrK2t9aJC-B-2Ely1_by99gonYuGZMG17uEwdTcZ7tubfyUPltihBe_GS1d6Eb_c2Q',
+                category: '花束',
+                stems: 12,
+                features: ['永生不凋', '不过敏', '纯手工扭制']
+            },
+            {
+                id: '2',
+                name: '向日葵之笑 (Sunflower Smiles)',
+                price: 24,
+                description: '灿烂的黄色花瓣，点亮任何心情。采用优质雪尼尔扭扭棒，内置铁丝可自由摆姿。',
+                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCuXH_JMq79c-KEr0COCpjtmQ86_Sy9pG7NqYTDVMgdhXRK-J-bHvw9yPjKajHGcLwGgXAEHlK2CECKot6ZESazDhM6h8QmSWsjlTT-VxANvC_eew0QK7wYRTjRBqcapDI4Sx4ulXV8kFMBAw9HmfoBr-pcWtMOhVT1L9njWwKOspuWQPDp2RZ1j-lWCKwRDjAwn9GNd53eV1RnJy7mMa3sRZHwKDi3IzUWJ-267bN6fnbuqVTus443k1In0lSaXKTgckpJsKkvwA',
+                category: '花束',
+                stems: 3,
+                features: ['可摆动花茎', '色彩鲜艳', '优质手感']
+            },
+            {
+                id: '3',
+                name: '光芒玫瑰 (Rose Radiance)',
+                price: 28,
+                description: '经典红玫瑰，厚实的雪尼尔材质带来的极佳质感。单支装，细节精致。',
+                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCocQiYULh_oZPlbSKyjdFf9oO11DJAdXv6IC-WSYEK7HoUdnpFK8g258OoQsReSBkXyQnqAq1LnPAFy_mdqC5VQwppHzZ8WH9mO-bYv1niDoSqv4Y2Z4ddFHiuOnWxfZNmSppcgsTsQzR3ibsgp8fWDbDkaupxx9Td4se9SYJzaag0P_09_QgzpyrNCEE4WBPhk2fV0_ZQTgZjxc5G_kxn4faZ1rIgNFExSXnIDsntliTWn5R3CsbYOpCLM9LDkBLYrR98booQVw',
+                category: '花束',
+                stems: 1,
+                features: ['手绘点缀', '纹理丰富', '精美盒装']
+            },
+            {
+                id: '4',
+                name: '春日交响曲 (Spring Medley)',
+                price: 45,
+                description: '由郁金香、玫瑰和其他小花组成的豪华花束。马卡龙色系，充满春天的气息。',
+                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAEiHv1LHXlW24HDezrqR6O0Go8Jl-yQUKE_JZjmkV1xuNxEMuVe32hCHvTB3Y-zFnOw62CUrJr7Sltd9o6WQqbyb-EIkPxwAnc6asxOZ75bIDlSTxIB0tfXMwD3wlEP8nj_6rkEDoRC_EPMJnF-bW2z19kOJHHfc_ZXpCpK9xjBZqoMwK9bY0q2R4dNUTgKu1kyAPt1wpGb2jyNNiC1KwP0nNPgeEq0VodV32UIBULHquW20xygB0sgCemmhKQBcQHIBsXTJiQsw',
+                category: '特别版',
+                stems: 15,
+                features: ['多种类搭配', '季节性色彩', '艺术设计']
+            },
+            {
+                id: '5',
+                name: '永恒之心 (Forever Heart)',
+                price: 19,
+                description: '粉紫色扭扭棒编织的大爱心，点缀着白色小芽。送礼的极致选择。',
+                image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBPPNdWGqcjkdHVeL4fbtaJeGar-Cw0jYGaJttyOXjhx0JKYffVMW6b1FD68NqnxYaNvQOQGR2jRlH1t3qDZS4HsAoVADAzlbkFZTor_dymkvo0L5Q4dC4fDtrnmt1rufFW2_aNlALHXsXJj5XYoxbd4fIwDFKWpzcS2eAkBL5qVonUYdmUn_UdxBBerg6C5SThsK47nkubk0BqhptO0ipNwcGUFC3RZbCgG1TVnMOnrHFl2OJcneazsjmJWtkJT4j_Df4Ix6JdXQ',
+                category: '特别场合',
+                features: ['可个性化定制', '环保包装', '即买即送']
+            }
+        ];
+
+        const Navbar = ({ cartCount, onCartOpen, onNavChange, currentPage }) => (
+            <nav className="sticky top-0 z-50 flex justify-between items-center px-6 py-4 max-w-7xl mx-auto bg-white border-2 border-black m-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-full">
+                <div className="flex items-center gap-8">
+                    <span 
+                        className="text-2xl font-black text-black uppercase italic font-display cursor-pointer"
+                        onClick={() => onNavChange('home')}
+                    >
+                        Heartbeat Twists
+                    </span>
+                    <div className="hidden md:flex gap-6 items-center">
+                        {['Shop All', 'Bouquets', 'Track Order', 'About'].map((item) => (
+                            <button 
+                                key={item}
+                                onClick={() => onNavChange(item.toLowerCase().replace(' ', '-'))}
+                                className={`font-display font-bold uppercase tracking-tight transition-all hover:translate-x-[2px] hover:translate-y-[2px] ${
+                                    currentPage === item.toLowerCase().replace(' ', '-') 
+                                        ? 'bg-primary-container px-4 py-1 rounded-full border-2 border-black text-black' 
+                                        : 'text-zinc-600 hover:text-black'
+                                }`}
+                            >
+                                {item}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div className="flex items-center gap-4">
+                    <button 
+                        onClick={onCartOpen}
+                        className="relative p-2 border-2 border-black rounded-full hover:bg-secondary-container transition-all active:scale-90"
+                    >
+                        <Icon name="shopping-bag" />
+                        {cartCount > 0 && (
+                            <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-black">
+                                {cartCount}
+                            </span>
+                        )}
+                    </button>
+                    <button className="hidden sm:block p-2 border-2 border-black rounded-full hover:bg-secondary-container transition-all active:scale-90">
+                        <Icon name="user" />
+                    </button>
+                </div>
+            </nav>
+        );
+
+        const Footer = ({ onNavChange }) => (
+            <footer className="w-full py-12 px-8 flex flex-col md:flex-row justify-between items-center bg-primary-container border-t-4 border-black mt-12">
+                <div className="mb-8 md:mb-0">
+                    <span className="text-xl font-black text-black uppercase font-display">Heartbeat Twists</span>
+                    <p className="font-display text-sm font-bold uppercase text-black/70 mt-2">© 2024 Heartbeat Twists. Stay fuzzy!</p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-8 md:gap-12 text-center md:text-left">
+                    {['隐私政策', '配送信息', '追踪订单', '联系我们'].map((item) => (
+                        <button 
+                            key={item}
+                            className="font-display text-sm font-bold uppercase text-black/70 hover:text-black hover:scale-105 transition-transform underline decoration-2 underline-offset-4"
+                        >
+                            {item}
+                        </button>
+                    ))}
+                </div>
+                <div className="flex gap-4 mt-8 md:mt-0">
+                    <button className="w-10 h-10 rounded-full border-2 border-black bg-white flex items-center justify-center hover:bg-lavender transition-colors neo-shadow-sm">
+                        <Icon name="heart" />
+                    </button>
+                    <button className="w-10 h-10 rounded-full border-2 border-black bg-white flex items-center justify-center hover:bg-lavender transition-colors neo-shadow-sm">
+                        <Icon name="globe" />
+                    </button>
+                </div>
+            </footer>
+        );
+
+        const Home = ({ addToCart, setActiveProduct }) => (
+            <div className="space-y-16 max-w-7xl mx-auto px-6" style={{animation: 'fadeIn 0.5s ease-out'}}>
+                {/* Hero */}
+                <section className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-8">
+                    <div className="md:col-span-12 lg:col-span-7 bg-lavender p-10 rounded-[2.5rem] border-2 border-black neo-shadow-lg flex flex-col justify-center space-y-6">
+                        <span className="bg-tertiary-container px-4 py-1 rounded-full w-fit font-bold border-2 border-black text-[10px] uppercase tracking-wider">NEW COLLECTION</span>
+                        <h1 className="font-display text-4xl md:text-7xl font-black leading-tight uppercase">
+                            Twisted with love, <br/> bloomed forever.
+                        </h1>
+                        <p className="font-sans text-lg text-black/80 max-w-lg leading-relaxed">
+                            手工打造的扭扭棒花束。永不凋谢，如同您最好的记忆。
+                        </p>
+                        <button className="w-fit bg-lavender-deep text-white px-10 py-5 rounded-full border-2 border-black neo-shadow font-black text-xl hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all">
+                            选购热卖产品
+                        </button>
+                    </div>
+                    <div className="md:col-span-12 lg:col-span-5 relative group overflow-hidden rounded-[2.5rem] border-2 border-black neo-shadow-lg h-[400px] lg:h-auto">
+                        <img 
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXn3xs3FVc78ZfptG4wN-a-gU3pU1YYV-EoGJhuVjBswcG8NTlcw2_C8iXzL3a5qqvrOEld6R7ybyRuaQ11yiZvBv8ihrA8x2o98yYpLScPKQdcYzT5jldSZE2-a8WfGx6S88qGAYeRUQO4COa5VK6ugECo6uefy5iwj3FrwAibxJyDrQcALryRnyG-bKoZ2_dhhFM8e1pqU1AUri6KftskkYCvFUw-o10_gTiB6i3DmBmZYvZq-4eYJRcrxhoZcSOqbPF2sezBw" 
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                        />
+                        <div className="absolute bottom-6 left-6 right-6 bg-white/90 p-5 rounded-2xl border-2 border-black neo-shadow">
+                            <p className="font-bold text-lg">@heartbeat_twists</p>
+                            <p className="text-xs opacity-60 font-medium">Join our 20k+ creative community</p>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Gallery */}
+                <section className="space-y-8">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div>
+                            <h2 className="font-display text-4xl font-black uppercase inline-block border-b-4 border-tertiary-container">花束画廊</h2>
+                            <p className="text-zinc-500 mt-2 font-bold uppercase text-xs tracking-widest">Handcrafted with magic</p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button className="p-3 rounded-full border-2 border-black neo-shadow bg-white hover:bg-zinc-100 transition-all"><Icon name="search" /></button>
+                            <button className="p-3 rounded-full border-2 border-black neo-shadow bg-white hover:bg-zinc-100 transition-all"><Icon name="package" /></button>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {PRODUCTS.map(product => (
+                            <motion.div 
+                                key={product.id}
+                                whileHover={{ y: -8 }}
+                                className="bg-white p-4 rounded-[2rem] border-2 border-black neo-shadow group cursor-pointer"
+                                onClick={() => setActiveProduct(product)}
+                            >
+                                <div className="h-64 rounded-2xl overflow-hidden mb-4 border-2 border-black bg-zinc-50">
+                                    <img src={product.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                </div>
+                                <div className="space-y-2 px-1">
+                                    <div className="flex justify-between items-start">
+                                        <h3 className="font-black text-sm uppercase leading-tight text-zinc-900">{product.name}</h3>
+                                        <span className="font-black text-primary text-xl">${product.price}</span>
+                                    </div>
+                                    <p className="text-[10px] text-zinc-400 font-black uppercase tracking-widest leading-none">{product.stems ? `${product.stems} 支装` : '定制单品'}</p>
+                                    <button 
+                                        onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                                        className="w-full mt-4 py-3 bg-primary-container text-black font-black uppercase rounded-full border-2 border-black neo-shadow-sm active:translate-y-1 active:shadow-none transition-all hover:bg-accent"
+                                    >
+                                        加入购物袋
+                                    </button>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        );
+
+        const TrackPage = () => (
+            <div className="max-w-4xl mx-auto px-6 py-12 space-y-16" style={{animation: 'fadeIn 0.5s ease-out'}}>
+                <div className="text-center space-y-4">
+                    <h1 className="font-display text-5xl md:text-7xl font-black text-zinc-900 tracking-tighter uppercase">
+                        我的扭扭棒 <br/> <span className="text-primary italic underline decoration-8 decoration-primary-container">到哪了？</span>
+                    </h1>
+                    <p className="font-sans text-xl text-zinc-600 max-w-lg mx-auto font-bold uppercase text-sm tracking-widest opacity-60">
+                        追踪从工作室到您门口的纯手工艺术品
+                    </p>
+                </div>
+
+                <div className="flex justify-center">
+                    <div className="bg-secondary-container p-10 rounded-[2.5rem] border-2 border-black neo-shadow-lg w-full max-w-2xl">
+                        <div className="flex flex-col md:flex-row gap-6">
+                            <div className="flex-1 space-y-2">
+                                <label className="font-display font-black text-xs uppercase tracking-widest px-2 opacity-60 text-zinc-800">订单识别码</label>
+                                <input 
+                                    type="text" 
+                                    placeholder="HT-XXXX-XXXX" 
+                                    className="w-full bg-white border-2 border-black p-4 rounded-2xl font-black text-xl placeholder:text-zinc-200 focus:ring-4 focus:ring-primary-container outline-none"
+                                />
+                            </div>
+                            <button className="bg-tertiary-container text-black font-black px-10 py-4 rounded-2xl border-2 border-black neo-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all flex items-center justify-center gap-3">
+                                追踪 <Icon name="arrow-right" size={24} />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-white p-10 rounded-[2.5rem] border-2 border-black neo-shadow-lg space-y-12">
+                    <div className="flex justify-between items-start flex-wrap gap-4">
+                        <div>
+                            <span className="bg-tertiary-container text-black px-4 py-2 rounded-full border-2 border-black font-black text-[10px] uppercase">当前状态: 正在制作中</span>
+                            <h2 className="font-display text-3xl font-black mt-4 uppercase text-black">订单 #HT-8829-PLSH</h2>
+                        </div>
+                        <div className="text-right">
+                            <p className="text-[10px] font-black uppercase opacity-40 text-black">预计送达时间</p>
+                            <p className="font-display text-2xl font-black text-primary uppercase">2024.10.24</p>
+                        </div>
+                    </div>
+
+                    <div className="relative py-8">
+                        <div className="absolute top-1/2 left-0 w-full h-1 bg-black -translate-y-1/2 opacity-10"></div>
+                        <div className="absolute top-1/2 left-0 w-[40%] h-1 bg-primary -translate-y-1/2 z-10 border-b-2 border-black"></div>
+                        
+                        <div className="relative z-20 flex justify-between items-center px-2">
+                            {[
+                                { label: '收到订单', icon: 'check-circle-2', active: true },
+                                { label: '正在制作', icon: 'hammer', active: true, 
